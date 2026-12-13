@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Session logs are personal. Delete this line if you want to commit them.
+logs/

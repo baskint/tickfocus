@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TickFocus</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍅</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-phase="work">
+  <main class="card">
+    <div class="phase" id="phaseLabel">Focus</div>
+
+    <div class="ring">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <circle class="track" cx="100" cy="100" r="90"></circle>
+        <circle class="progress" id="progress" cx="100" cy="100" r="90"></circle>
+      </svg>
+      <div class="time" id="time" role="timer" aria-live="off">25:00</div>
+    </div>
+
+    <div class="controls">
+      <button id="startBtn" class="primary">Start</button>
+      <button id="resetBtn">Reset</button>
+      <button id="skipBtn">Skip</button>
+    </div>
+
+    <p class="count">Focus sessions today: <strong id="count">0</strong></p>
+
+    <details class="settings">
+      <summary>Settings</summary>
+      <label class="range">
+        <span>Work <output id="workOut">25</output> min</span>
+        <input type="range" id="work" min="25" max="30" step="1">
+      </label>
+      <label class="range">
+        <span>Break <output id="breakOut">5</output> min</span>
+        <input type="range" id="break" min="5" max="15" step="1">
+      </label>
+      <label class="check"><input type="checkbox" id="tick"> Tick while working</label>
+      <label class="range">
+        <span>Tick volume</span>
+        <input type="range" id="volume" min="0" max="1" step="0.05">
+      </label>
+      <label class="check"><input type="checkbox" id="autoStart"> Auto-start next phase</label>
+      <label class="check"><input type="checkbox" id="notify"> Desktop notifications</label>
+    </details>
+
+    <p class="hint"><kbd>Space</kbd> start/pause · <kbd>R</kbd> reset · <kbd>S</kbd> skip</p>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

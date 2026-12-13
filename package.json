@@ -1,0 +1,16 @@
+{
+  "name": "tickfocus",
+  "productName": "TickFocus",
+  "version": "0.1.0",
+  "description": "A small cross-platform Pomodoro timer that ticks while you work and lives in the system tray.",
+  "main": "main.js",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "prestart": "node node_modules/electron/install.js",
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^45.7.0"
+  }
+}
