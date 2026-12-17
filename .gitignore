@@ -7,3 +7,6 @@ Thumbs.db
 
 # Session logs are personal. Delete this line if you want to commit them.
 logs/
+
+# Yarn
+.yarn/install-state.gz
