@@ -38,6 +38,21 @@ start,end,phase,planned_min,actual_min,outcome
 Set the `POMODORO_LOG_DIR` environment variable to write the log somewhere else.
 `logs/` is in `.gitignore` by default. Remove that line if you want to commit your log.
 
+## Saving sessions to PostgreSQL (optional)
+
+Sessions can also be saved to a Postgres database. The CSV is always written as well, so nothing is lost if the database can't be reached.
+
+1. Copy `.env.example` to `.env` and set `DATABASE_URL`. `.env` is gitignored, so your credentials stay on your machine.
+   ```
+   DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/DBNAME
+   ```
+2. Create the schema with `npm run db:migrate`. This adds the `tickfocus` schema and its `sessions` table. It's safe to run again, because migrations that have already run are skipped.
+3. In the app, open **Settings → Advanced** and turn on **Save sessions to database**. The status line shows whether it's connected.
+
+**Import CSV log** (or `npm run db:import`) copies rows from `logs/sessions.csv` into the database and skips rows that are already there. Use it to bring in older sessions, or ones logged while you were offline.
+
+Migrations are plain SQL files in `migrations/`, applied in name order. To change the schema, add a new file such as `002_something.sql`.
+
 ## Keyboard shortcuts (in the window)
 
 | Key   | Action        |

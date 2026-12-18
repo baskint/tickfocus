@@ -8,9 +8,14 @@
   "private": true,
   "scripts": {
     "prestart": "node node_modules/electron/install.js",
-    "start": "electron ."
+    "start": "electron .",
+    "db:migrate": "node scripts/migrate.js",
+    "db:import": "node scripts/import-csv.js"
   },
   "devDependencies": {
     "electron": "^45.7.0"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
   }
 }

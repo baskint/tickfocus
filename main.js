@@ -3,6 +3,7 @@
 const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
+const db = require('./db');
 
 // ---------- session log ----------
 // For now sessions are logged inside the repo (logs/sessions.csv).
@@ -16,6 +17,18 @@ function appendSession(s) {
   if (!fs.existsSync(LOG_FILE)) fs.writeFileSync(LOG_FILE, LOG_HEADER);
   const row = [s.start, s.end, s.phase, s.plannedMin, s.actualMin, s.outcome].join(',');
   fs.appendFileSync(LOG_FILE, row + '\n');
+}
+
+// ---------- database (optional) ----------
+// Turned on in Settings > Advanced. The CSV always gets the row too, so nothing is lost
+// if the database is unreachable; "Import CSV log" backfills anything missed.
+const pendingDb = new Set();
+
+function saveToDb(s) {
+  const p = db.insertSession(s)
+    .catch((err) => console.error('Database insert failed (row is still in the CSV):', err.message))
+    .finally(() => pendingDb.delete(p));
+  pendingDb.add(p);
 }
 
 // ---------- tray icon ----------
@@ -122,10 +135,20 @@ function createTray() {
 ipcMain.on('log-session', (event, session) => {
   try {
     appendSession(session);
+    if (session.toDb) saveToDb(session);
     event.returnValue = true;
   } catch (err) {
     console.error('Failed to log session:', err);
     event.returnValue = false;
+  }
+});
+
+ipcMain.handle('db-check', () => db.check());
+ipcMain.handle('db-import', async () => {
+  try {
+    return { ok: true, ...(await db.importCsv(LOG_FILE)) };
+  } catch (err) {
+    return { ok: false, message: err.message };
   }
 });
 
@@ -154,17 +177,35 @@ if (!app.requestSingleInstanceLock()) {
     app.on('activate', showWindow); // macOS: clicking the dock icon
   });
 
-  // Before exiting, let the window log any session in progress, then quit for real.
-  let flushed = false;
+  // Before exiting: let the window log any session in progress, wait briefly for
+  // database writes to finish, then quit for real.
+  let shuttingDown = false;
+  let readyToExit = false;
   app.on('before-quit', (e) => {
     quitting = true;
-    if (flushed || !win || win.isDestroyed()) return;
+    if (readyToExit) return;
     e.preventDefault();
-    flushed = true;
-    const done = () => app.quit();
-    ipcMain.once('flushed', done);
-    setTimeout(done, 1000); // don't hang if the window doesn't answer
-    send('flush');
+    if (shuttingDown) return;
+    shuttingDown = true;
+
+    let finished = false;
+    const finish = async () => {
+      if (finished) return;
+      finished = true;
+      const timeout = new Promise((r) => setTimeout(r, 3000));
+      await Promise.race([Promise.allSettled([...pendingDb]), timeout]);
+      db.close().catch(() => {});
+      readyToExit = true;
+      app.quit();
+    };
+
+    if (win && !win.isDestroyed()) {
+      ipcMain.once('flushed', finish);
+      setTimeout(finish, 1000); // don't hang if the window doesn't answer
+      send('flush');
+    } else {
+      finish();
+    }
   });
   app.on('window-all-closed', () => { /* stay alive in the tray */ });
 }

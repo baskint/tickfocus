@@ -7,3 +7,8 @@ Thumbs.db
 
 # Session logs are personal. Delete this line if you want to commit them.
 logs/
+
+# Secrets: database credentials live here. Never commit.
+.env
+.env.*
+!.env.example

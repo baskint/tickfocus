@@ -3,7 +3,7 @@
 const $ = (id) => document.getElementById(id);
 
 // ---------- settings ----------
-const DEFAULTS = { work: 25, brk: 5, tick: true, volume: 0.4, autoStart: true, notify: false };
+const DEFAULTS = { work: 25, brk: 5, tick: true, volume: 0.4, autoStart: true, notify: false, dbSync: false };
 const settings = { ...DEFAULTS, ...JSON.parse(localStorage.getItem('pomodoro.settings') || '{}') };
 const saveSettings = () => localStorage.setItem('pomodoro.settings', JSON.stringify(settings));
 
@@ -113,6 +113,7 @@ function logSession(outcome) {
     plannedMin: state.total / 60_000,
     actualMin: +(elapsed / 60_000).toFixed(2),
     outcome,
+    toDb: settings.dbSync,
   });
 }
 
@@ -255,6 +256,32 @@ bindCheck('tick', 'tick');
 bindCheck('autoStart', 'autoStart');
 bindCheck('notify', 'notify', async () =>
   'Notification' in window && (await Notification.requestPermission()) === 'granted');
+
+// ---------- database (desktop app only, under Settings > Advanced) ----------
+function showDbStatus(text, kind = '') {
+  const el = $('dbStatus');
+  el.textContent = text;
+  el.className = `db-status ${kind}`;
+}
+
+async function checkDb() {
+  showDbStatus('Checking…');
+  const r = await desktop.dbCheck();
+  showDbStatus(r.message, r.ok ? 'ok' : 'err');
+  return r.ok;
+}
+
+if (desktop) {
+  $('advanced').hidden = false;
+  bindCheck('dbSync', 'dbSync', checkDb); // turning it on is refused if the database isn't reachable
+  if (settings.dbSync) checkDb();
+  $('dbSync').addEventListener('change', () => { if (!$('dbSync').checked) showDbStatus(''); });
+  $('dbImportBtn').addEventListener('click', async () => {
+    if (!(await checkDb())) return;
+    const r = await desktop.dbImport();
+    showDbStatus(r.ok ? `Imported ${r.added} new of ${r.total} logged session(s)` : `Import failed: ${r.message}`, r.ok ? 'ok' : 'err');
+  });
+}
 
 $('startBtn').addEventListener('click', toggle);
 $('resetBtn').addEventListener('click', reset);

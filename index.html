@@ -44,6 +44,13 @@
       </label>
       <label class="check"><input type="checkbox" id="autoStart"> Auto-start next phase</label>
       <label class="check"><input type="checkbox" id="notify"> Desktop notifications</label>
+
+      <details class="advanced" id="advanced" hidden>
+        <summary>Advanced</summary>
+        <label class="check"><input type="checkbox" id="dbSync"> Save sessions to database</label>
+        <p class="db-status" id="dbStatus"></p>
+        <button id="dbImportBtn" type="button">Import CSV log</button>
+      </details>
     </details>
 
     <p class="hint"><kbd>Space</kbd> start/pause · <kbd>R</kbd> reset · <kbd>S</kbd> skip</p>

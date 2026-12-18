@@ -86,6 +86,12 @@ button.primary:hover { filter: brightness(1.1); }
 .settings input[type="range"] { width: 100%; accent-color: var(--accent); }
 .settings input[type="checkbox"] { accent-color: var(--accent); }
 
+.advanced { margin-top: 4px; padding-left: 12px; border-left: 2px solid rgba(255, 255, 255, .08); }
+.advanced button { font-size: .85rem; padding: 6px 12px; }
+.db-status { color: var(--muted); font-size: .85rem; margin: 4px 0 10px; min-height: 1em; }
+.db-status.ok { color: #3fa96b; }
+.db-status.err { color: #e5533d; }
+
 .hint { color: var(--muted); font-size: .8rem; margin-top: 16px; }
 kbd {
   font: inherit;
