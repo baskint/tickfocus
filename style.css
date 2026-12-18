@@ -37,6 +37,23 @@ body {
   transition: color .4s;
 }
 
+.session-name {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 8px 4px;
+  font: inherit;
+  text-align: center;
+  color: var(--text);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, .12);
+  outline: none;
+}
+.session-name:focus { border-bottom-color: var(--accent); }
+.session-name::placeholder { color: var(--muted); }
+body[data-phase="break"] .session-name { opacity: .5; }
+
 .ring { position: relative; width: 240px; margin: 16px auto; }
 .ring svg { width: 100%; transform: rotate(-90deg); }
 .ring circle { fill: none; stroke-width: 8; }

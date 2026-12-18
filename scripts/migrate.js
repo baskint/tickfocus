@@ -1,7 +1,8 @@
 'use strict';
 
 // Applies migrations/*.sql in name order, each once, each in its own transaction.
-// Applied migrations are recorded in tickfocus.schema_migrations.
+// Applied migrations are recorded in public.tickfocus_migrations (its own table, so it
+// never touches another app's schema_migrations in a shared database).
 // Usage: yarn db:migrate
 
 const fs = require('fs');
@@ -18,13 +19,12 @@ async function main() {
   try {
     // Stop two runs from migrating at the same time.
     await client.query('SELECT pg_advisory_lock(hashtext($1))', ['tickfocus-migrate']);
-    await client.query('CREATE SCHEMA IF NOT EXISTS tickfocus');
-    await client.query(`CREATE TABLE IF NOT EXISTS tickfocus.schema_migrations (
+    await client.query(`CREATE TABLE IF NOT EXISTS public.tickfocus_migrations (
       name       text PRIMARY KEY,
       applied_at timestamptz NOT NULL DEFAULT now()
     )`);
 
-    const { rows } = await client.query('SELECT name FROM tickfocus.schema_migrations');
+    const { rows } = await client.query('SELECT name FROM public.tickfocus_migrations');
     const applied = new Set(rows.map((r) => r.name));
     const files = fs.readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith('.sql')).sort();
 
@@ -35,7 +35,7 @@ async function main() {
       await client.query('BEGIN');
       try {
         await client.query(sql);
-        await client.query('INSERT INTO tickfocus.schema_migrations (name) VALUES ($1)', [file]);
+        await client.query('INSERT INTO public.tickfocus_migrations (name) VALUES ($1)', [file]);
         await client.query('COMMIT');
       } catch (err) {
         await client.query('ROLLBACK');

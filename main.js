@@ -4,19 +4,16 @@ const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, shell } = require(
 const fs = require('fs');
 const path = require('path');
 const db = require('./db');
+const sessionLog = require('./sessionlog');
 
 // ---------- session log ----------
 // For now sessions are logged inside the repo (logs/sessions.csv).
 // Set POMODORO_LOG_DIR to log somewhere else.
 const LOG_DIR = process.env.POMODORO_LOG_DIR || path.join(__dirname, 'logs');
 const LOG_FILE = path.join(LOG_DIR, 'sessions.csv');
-const LOG_HEADER = 'start,end,phase,planned_min,actual_min,outcome\n';
 
 function appendSession(s) {
-  fs.mkdirSync(LOG_DIR, { recursive: true });
-  if (!fs.existsSync(LOG_FILE)) fs.writeFileSync(LOG_FILE, LOG_HEADER);
-  const row = [s.start, s.end, s.phase, s.plannedMin, s.actualMin, s.outcome].join(',');
-  fs.appendFileSync(LOG_FILE, row + '\n');
+  sessionLog.append(LOG_FILE, s);
 }
 
 // ---------- database (optional) ----------
@@ -68,7 +65,7 @@ function makeIcon(colorKey, fraction) {
 let win = null;
 let tray = null;
 let quitting = false;
-let status = { phase: 'work', running: false, started: false, time: '25:00', fraction: 1 };
+let status = { phase: 'work', running: false, started: false, time: '25:00', fraction: 1, name: '' };
 
 function createWindow() {
   win = new BrowserWindow({
@@ -107,11 +104,12 @@ function updateTray() {
   const label = status.phase === 'work' ? 'Focus' : 'Break';
   const colorKey = status.started ? status.phase : 'idle';
   tray.setImage(makeIcon(colorKey, status.fraction));
-  tray.setToolTip(status.started ? `TickFocus: ${label} ${status.time}` : 'TickFocus');
+  const named = status.name ? ` · ${status.name}` : '';
+  tray.setToolTip(status.started ? `TickFocus: ${label} ${status.time}${named}` : 'TickFocus');
   if (process.platform === 'darwin') tray.setTitle(status.started ? ` ${status.time}` : '');
 
   tray.setContextMenu(Menu.buildFromTemplate([
-    { label: status.started ? `${label} · ${status.time}` : 'TickFocus', enabled: false },
+    { label: status.started ? `${label} · ${status.time}${named}` : 'TickFocus', enabled: false },
     { type: 'separator' },
     { label: status.running ? 'Pause' : status.started ? 'Resume' : 'Start', click: () => send('toggle') },
     { label: 'Skip phase', click: () => send('skip') },

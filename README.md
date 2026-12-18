@@ -8,6 +8,7 @@ A small cross-platform Pomodoro timer for **Windows, macOS and Linux**. It ticks
 - A chime when a phase ends, plus optional desktop notifications
 - A tray icon that shows a pie of the time left. Its menu has Start/Pause, Skip, Reset, Open log and Quit. On macOS the time also appears in the menu bar.
 - Closing the window hides it to the tray. Quit from the tray menu.
+- Name each session in "What are you working on?" (optional)
 - Every session is logged to `logs/sessions.csv`
 
 ## Requirements
@@ -29,12 +30,13 @@ The first launch installs dependencies. Launching again while the app is running
 Each session is appended to `logs/sessions.csv`:
 
 ```csv
-start,end,phase,planned_min,actual_min,outcome
-2026-12-13T09:00:00.000Z,2026-12-13T09:25:00.104Z,work,25,25,completed
-2026-12-13T09:25:00.120Z,2026-12-13T09:27:12.500Z,break,5,2.21,skipped
+start,end,phase,planned_min,actual_min,outcome,name
+2026-12-13T09:00:00.000Z,2026-12-13T09:25:00.104Z,work,25,25,completed,Write report
+2026-12-13T09:25:00.120Z,2026-12-13T09:27:12.500Z,break,5,2.21,skipped,
 ```
 
-`outcome` is one of `completed`, `skipped`, `reset` or `quit`. Times are in UTC.
+Work sessions and breaks are both logged, and `phase` tells them apart. `outcome` is one of `completed`, `skipped`, `reset` or `quit`. `name` is whatever you typed in "What are you working on?" and is empty for breaks. Times are in UTC.
+Log files from before the `name` column existed are upgraded automatically.
 Set the `POMODORO_LOG_DIR` environment variable to write the log somewhere else.
 `logs/` is in `.gitignore` by default. Remove that line if you want to commit your log.
 
@@ -46,7 +48,7 @@ Sessions can also be saved to a Postgres database. The CSV is always written as 
    ```
    DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/DBNAME
    ```
-2. Create the schema with `yarn db:migrate`. This adds the `tickfocus` schema and its `sessions` table. It's safe to run again, because migrations that have already run are skipped.
+2. Create the schema with `yarn db:migrate`. This adds a `tickfocus_sessions` table in the `public` schema. All TickFocus tables start with `tickfocus_`, so they can share a database with other apps. It's safe to run again, because migrations that have already run are skipped.
 3. In the app, open **Settings → Advanced** and turn on **Save sessions to database**. The status line shows whether it's connected.
 
 **Import CSV log** (or `yarn db:import`) copies rows from `logs/sessions.csv` into the database and skips rows that are already there. Use it to bring in older sessions, or ones logged while you were offline.

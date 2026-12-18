@@ -1,7 +1,8 @@
 -- TickFocus: one row per work or break session.
-CREATE SCHEMA IF NOT EXISTS tickfocus;
+-- Lives in the public schema; table names are prefixed with tickfocus_ to avoid
+-- clashing with other apps that share the database.
 
-CREATE TABLE tickfocus.sessions (
+CREATE TABLE public.tickfocus_sessions (
   id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   started_at  timestamptz  NOT NULL,
   ended_at    timestamptz  NOT NULL,
@@ -16,4 +17,4 @@ CREATE TABLE tickfocus.sessions (
   UNIQUE (host, started_at, phase)
 );
 
-CREATE INDEX sessions_started_at_idx ON tickfocus.sessions (started_at);
+CREATE INDEX tickfocus_sessions_started_at_idx ON public.tickfocus_sessions (started_at);

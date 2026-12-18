@@ -4,9 +4,9 @@
 // The connection comes from DATABASE_URL, read from .env (gitignored) if present.
 // With no DATABASE_URL, the database is simply turned off and the CSV log still works.
 
-const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const sessionLog = require('./sessionlog');
 
 try {
   process.loadEnvFile(path.join(__dirname, '.env')); // doesn't override variables already set
@@ -31,8 +31,8 @@ function getPool() {
 }
 
 const INSERT_SESSION = `
-  INSERT INTO tickfocus.sessions (started_at, ended_at, phase, planned_min, actual_min, outcome, host)
-  VALUES ($1, $2, $3, $4, $5, $6, $7)
+  INSERT INTO public.tickfocus_sessions (started_at, ended_at, phase, planned_min, actual_min, outcome, host, name)
+  VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
   ON CONFLICT (host, started_at, phase) DO NOTHING`;
 
 /** Insert one session. Resolves true if a row was added, false if it was already there. */
@@ -40,7 +40,7 @@ async function insertSession(s, host = os.hostname()) {
   const p = getPool();
   if (!p) return false;
   const r = await p.query(INSERT_SESSION, [
-    s.start, s.end, s.phase, s.plannedMin, s.actualMin, s.outcome, host,
+    s.start, s.end, s.phase, s.plannedMin, s.actualMin, s.outcome, host, sessionLog.cleanName(s.name),
   ]);
   return r.rowCount === 1;
 }
@@ -50,11 +50,11 @@ async function check() {
   const p = getPool();
   if (!p) return { configured: false, ok: false, message: 'No DATABASE_URL in .env' };
   try {
-    await p.query('SELECT 1 FROM tickfocus.sessions LIMIT 0');
+    await p.query('SELECT name FROM public.tickfocus_sessions LIMIT 0');
     return { configured: true, ok: true, message: 'Connected' };
   } catch (err) {
-    const message = err.code === '42P01' || err.code === '3F000'
-      ? 'Table missing: run yarn db:migrate'
+    const message = err.code === '42P01' || err.code === '42703' // missing table or column
+      ? 'Database needs updating: run yarn db:migrate'
       : `Can't connect: ${err.message}`;
     return { configured: true, ok: false, message };
   }
@@ -65,14 +65,12 @@ async function check() {
  * Returns { total, added }.
  */
 async function importCsv(file) {
-  if (!fs.existsSync(file)) return { total: 0, added: 0 };
-  const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/).filter(Boolean).slice(1); // skip header
+  const rows = sessionLog.read(file);
   let added = 0;
-  for (const line of lines) {
-    const [start, end, phase, plannedMin, actualMin, outcome] = line.split(',');
-    if (await insertSession({ start, end, phase, plannedMin, actualMin, outcome })) added++;
+  for (const s of rows) {
+    if (await insertSession(s)) added++;
   }
-  return { total: lines.length, added };
+  return { total: rows.length, added };
 }
 
 async function close() {

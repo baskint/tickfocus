@@ -113,9 +113,22 @@ function logSession(outcome) {
     plannedMin: state.total / 60_000,
     actualMin: +(elapsed / 60_000).toFixed(2),
     outcome,
+    name: state.phase === 'work' ? sessionName() : null, // breaks aren't named
     toDb: settings.dbSync,
   });
 }
+
+// ---------- session name ----------
+const nameInput = $('sessionName');
+nameInput.value = localStorage.getItem('tickfocus.sessionName') || '';
+nameInput.addEventListener('input', () => {
+  localStorage.setItem('tickfocus.sessionName', nameInput.value);
+  render();
+});
+nameInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === 'Escape') nameInput.blur();
+});
+const sessionName = () => nameInput.value.trim();
 
 // ---------- controls ----------
 function setPhase(phase) {
@@ -190,7 +203,8 @@ function render() {
   $('startBtn').textContent = state.running ? 'Pause' : started ? 'Resume' : 'Start';
   $('count').textContent = getCount();
   document.title = started ? `${fmt(rem)} · ${label}` : 'TickFocus';
-  sendStatus({ phase: state.phase, running: state.running, started, time: fmt(rem), fraction: rem / state.total });
+  const name = state.phase === 'work' ? sessionName() : '';
+  sendStatus({ phase: state.phase, running: state.running, started, time: fmt(rem), fraction: rem / state.total, name });
 }
 
 let lastStatus = '';
@@ -289,6 +303,7 @@ $('skipBtn').addEventListener('click', () => completePhase(true));
 
 document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target === nameInput) return; // typing a name must not trigger shortcuts
   if (e.code === 'Space') {
     if (e.target.matches('button, input')) return; // let focused controls handle Space
     e.preventDefault();
