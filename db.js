@@ -54,7 +54,7 @@ async function check() {
     return { configured: true, ok: true, message: 'Connected' };
   } catch (err) {
     const message = err.code === '42P01' || err.code === '3F000'
-      ? 'Table missing: run npm run db:migrate'
+      ? 'Table missing: run yarn db:migrate'
       : `Can't connect: ${err.message}`;
     return { configured: true, ok: false, message };
   }

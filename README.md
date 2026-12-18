@@ -12,7 +12,7 @@ A small cross-platform Pomodoro timer for **Windows, macOS and Linux**. It ticks
 
 ## Requirements
 
-[Node.js](https://nodejs.org/) 18 or later.
+[Node.js](https://nodejs.org/) 20.12 or later and [Yarn 4](https://yarnpkg.com/getting-started/install).
 
 ## Run it
 
@@ -20,7 +20,7 @@ A small cross-platform Pomodoro timer for **Windows, macOS and Linux**. It ticks
 |---------------|-------------------------------------------------------|
 | Windows       | Double-click `start.cmd`                              |
 | macOS / Linux | `./start.sh` (run `chmod +x start.sh` once beforehand) |
-| Any           | `npm install` then `npm start`                        |
+| Any           | `yarn install` then `yarn start`                      |
 
 The first launch installs dependencies. Launching again while the app is running brings up its window.
 
@@ -46,10 +46,10 @@ Sessions can also be saved to a Postgres database. The CSV is always written as 
    ```
    DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/DBNAME
    ```
-2. Create the schema with `npm run db:migrate`. This adds the `tickfocus` schema and its `sessions` table. It's safe to run again, because migrations that have already run are skipped.
+2. Create the schema with `yarn db:migrate`. This adds the `tickfocus` schema and its `sessions` table. It's safe to run again, because migrations that have already run are skipped.
 3. In the app, open **Settings → Advanced** and turn on **Save sessions to database**. The status line shows whether it's connected.
 
-**Import CSV log** (or `npm run db:import`) copies rows from `logs/sessions.csv` into the database and skips rows that are already there. Use it to bring in older sessions, or ones logged while you were offline.
+**Import CSV log** (or `yarn db:import`) copies rows from `logs/sessions.csv` into the database and skips rows that are already there. Use it to bring in older sessions, or ones logged while you were offline.
 
 Migrations are plain SQL files in `migrations/`, applied in name order. To change the schema, add a new file such as `002_something.sql`.
 

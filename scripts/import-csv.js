@@ -3,7 +3,7 @@
 // Copies sessions from logs/sessions.csv into Postgres. Rows already in the
 // database are skipped, so it is safe to run any time, for example to backfill
 // sessions logged while the database was unreachable.
-// Usage: npm run db:import   (the app's Settings > Advanced has the same button)
+// Usage: yarn db:import   (the app's Settings > Advanced has the same button)
 
 const path = require('path');
 const db = require('../db');

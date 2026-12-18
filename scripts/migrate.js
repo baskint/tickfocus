@@ -2,7 +2,7 @@
 
 // Applies migrations/*.sql in name order, each once, each in its own transaction.
 // Applied migrations are recorded in tickfocus.schema_migrations.
-// Usage: npm run db:migrate
+// Usage: yarn db:migrate
 
 const fs = require('fs');
 const path = require('path');
